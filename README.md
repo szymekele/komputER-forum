@@ -1,233 +1,120 @@
-# komputER forum – Dokumentacja Projektowa i Instrukcja Obsługi
+# komputER-forum
 
-Desktopowy system forum internetowego poświęcony nowym technologiom i sprzętowi komputerowemu, zrealizowany w technologii C# .NET Framework (Windows Forms) z bazą danych MS SQL.
-
----
+Desktopowy system forum internetowego poświęcony nowym technologiom i sprzętowi komputerowemu, zrealizowany w technologii C# .NET Framework (Windows Forms) z lokalną bazą danych MS SQL Server.
 
 ## Spis treści
 
-1. [Informacje ogólne](#1-informacje-ogólne)
-2. [Cel i zakres funkcjonalny](#2-cel-i-zakres-funkcjonalny)
-3. [Wymagania systemowe i architektura](#3-wymagania-systemowe-i-architektura)
-4. [Model danych (Baza SQL)](#4-model-danych-baza-sql)
-5. [Diagram klas i struktura kodu](#5-diagram-klas-i-struktura-kodu)
-6. [Mechanizmy bezpieczeństwa](#6-mechanizmy-bezpieczeństwa)
-7. [Scenariusze testowe](#7-scenariusze-testowe)
-8. [Instrukcja kompilacji i uruchomienia](#8-instrukcja-kompilacji-i-uruchomienia)
-9. [Instrukcja użytkownika (Obsługa aplikacji)](#9-instrukcja-użytkownika-obsługa-aplikacji)
-10. [Diagnostyka i rozwiązywanie problemów](#10-diagnostyka-i-rozwiązywanie-problemów)
+* [Informacje ogólne](#informacje-ogólne)
+* [Cel i zakres funkcjonalny](#cel-i-zakres-funkcjonalny)
+* [Architektura i moduły aplikacji](#architektura-i-moduły-aplikacji)
+* [Model danych i bezpieczeństwo](#model-danych-i-bezpieczeństwo)
+* [Stos technologiczny](#stos-technologiczny)
+* [Struktura repozytorium](#struktura-repozytorium)
+* [Kompilacja i uruchomienie](#kompilacja-i-uruchomienie)
+* [Instrukcja obsługi](#instrukcja-obsługi)
+* [Diagnostyka i rozwiązywanie problemów](#diagnostyka-i-rozwiązywanie-problemów)
 
----
+## Informacje ogólne
 
-## 1. Informacje ogólne
+* **Nazwa projektu**: komputER forum
+* **Zespół projektowy**: Szymon Elendt, Wiktor Rogowski
+* **Platforma docelowa**: .NET Framework 4.8+ / Windows Forms (Windows 10 / Windows 11)
+* **Język programowania**: C#
+* **Baza danych**: Microsoft SQL Server Express LocalDB (`kforumDB.mdf`)
+* **Licencja**: MIT
 
-* **Nazwa projektu:** komputER forum
-* **Skład zespołu:**
+## Cel i zakres funkcjonalny
 
-  * Szymon Elendt
-  * Wiktor Rogowski
-* **Platforma docelowa:** .NET Framework / Windows Forms
-* **Język programowania:** C#
-* **Licencja:** MIT
-
----
-
-## 2. Cel i zakres funkcjonalny
-
-### Cel
-
-Stworzenie intuicyjnej aplikacji desktopowej funkcjonującej jako serwis społecznościowy, umożliwiającej pasjonatom nowych technologii wymianę doświadczeń, publikację wpisów oraz dyskusję w komentarzach bez zbędnych rozpraszaczy.
+Celem projektu jest udostępnienie intuicyjnej aplikacji desktopowej funkcjonującej jako serwis społecznościowy dla pasjonatów technologii i sprzętu komputerowego — umożliwiającej publikowanie wpisów, prowadzenie dyskusji w komentarzach oraz zarządzanie własnymi treściami bez zbędnych rozpraszaczy.
 
 ### Główne moduły
 
-* **Ekran startowy i autoryzacja (`home.cs`, `login.cs`, `register.cs`):** Moduł rejestracji nowych użytkowników oraz bezpiecznego logowania do systemu.
-* **Widok główny forum (`main.cs`):** Przestrzeń prezentująca listę postów, informację o zalogowanym użytkowniku oraz mechanizmy automatycznej archiwizacji starych wątków.
-* **Moduł publikacji postów (`CreatePost.cs`, `UserPost.cs`):** Tworzenie, edycja oraz usuwanie własnych wpisów zawierających tytuł i treść.
-* **Moduł komentarzy (`CreateComment.cs`, `UserComment.cs`):** Dodawanie, edytowanie i usuwanie odpowiedzi pod postami.
+* **Ekran startowy i autoryzacja (`home.cs`, `login.cs`, `register.cs`)**: Rejestracja nowych kont z weryfikacją unikalności nazwy użytkownika oraz logowanie do systemu przed uzyskaniem dostępu do funkcji forum.
+* **Widok główny forum (`main.cs`)**: Prezentacja strumienia postów, wyświetlanie informacji o zalogowanym użytkowniku, odświeżanie listy wpisów oraz mechanizm automatycznej archiwizacji starszych wątków.
+* **Zarządzanie postami (`CreatePost.cs`, `UserPost.cs`)**: Tworzenie, edycja oraz usuwanie własnych wpisów składających się z tytułu i treści.
+* **System komentarzy (`CreateComment.cs`, `UserComment.cs`)**: Dodawanie, edytowanie oraz usuwanie odpowiedzi przypisanych do konkretnych postów.
 
----
+## Architektura i moduły aplikacji
 
-## 3. Wymagania systemowe i architektura
+Aplikacja została zaprojektowana w architekturze okienkowej z wyraźnym podziałem na warstwę prezentacji oraz warstwę dostępu do danych:
 
-### Wymagania systemowe
+* **Warstwa interfejsu użytkownika (UI)**:
+  * *Formularze okienkowe (`Form`)*: `home`, `login`, `register`, `main`, `CreatePost`, `CreateComment`.
+  * *Komponenty widokowe (`UserControl`)*: `UserPost` oraz `UserComment` odpowiadające za spójne renderowanie pojedynczych wpisów i komentarzy na liście dyskusji.
+* **Warstwa dostępu do danych (DAL)**:
+  * Komunikacja z bazą SQL realizowana przy użyciu zapytań parametryzowanych (`selectQuery`, `insertQuery`, `updateQuery`, `deleteQuery`), typowanego zestawu danych (`kforumDBDataSet`) oraz konfiguracji połączenia z pliku `App.config`.
 
-* **System operacyjny:** Windows 10 lub Windows 11.
-* **Środowisko:** .NET Framework 4.8 lub nowszy.
-* **Silnik bazy danych:** SQL Server (MSSQL / SQLite / MySQL / LocalDB).
-* **Miejsce na dysku:** ok. 30–50 MB wolnej przestrzeni.
+## Model danych i bezpieczeństwo
 
-### Architektura aplikacji
+Relacyjna baza danych **`kforumDB`** przechowuje powiązania między użytkownikami (`Users`), publikowanymi przez nich postami, komentarzami oraz tabelą archiwum.
 
-Aplikacja została zbudowana w architekturze okienkowej z wykorzystaniem biblioteki Windows Forms:
+* **Wymagana autoryzacja**: Przeglądanie pełnej zawartości forum oraz dodawanie postów i komentarzy wymaga wcześniejszego zalogowania.
+* **Kontrola uprawnień autora**: Przyciski akcji (**Edytuj**, **Usuń**) w kontrolkach `UserPost` i `UserComment` są wyświetlane wyłącznie dla zalogowanego autora danego wpisu lub komentarza.
+* **Integralność danych relacyjnych**: Zastosowano sekwencyjne zarządzanie powiązaniami (archiwizacja lub usunięcie komentarzy powiązanych z postem przed usunięciem samego posta), co zapobiega błędom naruszenia kluczy obcych.
 
-* **Warstwa interfejsu (UI):** Formularze okienkowe (`Home`, `Login`, `Register`, `Main`, `CreatePost`, `CreateComment`) oraz dedykowane komponenty widokowe (`UserPost`, `UserComment`).
-* **Warstwa dostępu do danych (DAL):** Komunikacja z bazą danych SQL przy użyciu zapytań parametryzowanych (`insertQuery`, `updateQuery`, `deleteQuery`, `selectQuery`) oraz zmiennych konfiguracyjnych połączenia (`connectionString` / `cs`).
+## Stos technologiczny
 
----
+* **Język i środowisko**: C#, .NET Framework 4.8+
+* **Interfejs graficzny**: Windows Forms (WinForms)
+* **Baza danych**: SQL Server Express LocalDB (`kforumDB.mdf`, `kforumDB_log.ldf`)
+* **Dostęp do danych**: ADO.NET, Typed DataSet (`kforumDBDataSet.xsd`)
+* **Narzędzia budowania**: Visual Studio (`komputerforum.sln`), MSBuild (`komputerforum.csproj`), NuGet (`packages.config`)
 
-## 4. Model danych (Baza SQL)
+## Struktura repozytorium
 
-Relacyjna baza danych (`kforumDB`) przechowuje powiązania między użytkownikami, publikowanymi przez nich postami oraz komentarzami, a także obsługuje tabelę archiwum.
-
-```mermaid
-erDiagram
-    Users ||--o{ Posts : "tworzy"
-    Users ||--o{ Comments : "komentuje"
-    Posts ||--o{ Comments : "zawiera"
-
-    Users {
-        int userId PK
-        string username
-        string password
-    }
-
-    Posts {
-        int postId PK
-        int userId FK
-        string title
-        string content
-        datetime date
-    }
-
-    Comments {
-        int commentId PK
-        int postId FK
-        int userId FK
-        string content
-        datetime date
-    }
+```text
+komputER-forum-master/
+├── komputerforum.sln                  # Rozwiązanie Visual Studio
+├── komputerforum.csproj               # Plik projektu C# WinForms
+├── App.config                         # Konfiguracja aplikacji i ConnectionString
+├── packages.config                    # Zależności NuGet
+├── Program.cs                         # Punkt wejścia aplikacji
+├── kforumDB.mdf                       # Plik lokalnej bazy danych MS SQL
+├── kforumDB_log.ldf                   # Dziennik transakcji bazy danych
+├── kforumDBDataSet.xsd                # Schemat typowanego zestawu danych
+├── home.cs / home.Designer.cs         # Ekran powitalny
+├── login.cs / login.Designer.cs       # Formularz logowania
+├── register.cs / register.Designer.cs # Formularz rejestracji
+├── main.cs / main.Designer.cs         # Główne okno forum i strumień postów
+├── CreatePost.cs                      # Okno tworzenia i edycji posta
+├── CreateComment.cs                   # Okno dodawania i edycji komentarza
+├── UserPost.cs                        # Kontrolka pojedynczego posta
+├── UserComment.cs                     # Kontrolka pojedynczego komentarza
+├── Properties/                        # Zasoby i ustawienia zestawu
+└── Resources/                         # Zasoby graficzne (logo.png, reload.png)
 ```
 
----
-
-## 5. Diagram klas i struktura kodu
-
-Poniżej przedstawiono uproszczony diagram klas aplikacji:
-
-```mermaid
-classDiagram
-    class Home {
-        +Form formLogin
-        +Form formRegister
-    }
-
-    class Login {
-        +string connectionString
-        +string username
-        +string password
-        +AuthenticateUser()
-    }
-
-    class Register {
-        +string username
-        +string password
-        +RegisterUser()
-    }
-
-    class Main {
-        +int _currentUserId
-        +LoadPosts()
-        +CheckAndArchiveContent()
-    }
-
-    class CreatePost {
-        +int _mode
-        +int _userId
-        +int _postId
-        +SavePost()
-    }
-
-    class CreateComment {
-        +int _postId
-        +int _userId
-        +int _commentId
-        +SaveComment()
-    }
-
-    Home --> Login
-    Home --> Register
-    Login --> Main
-    Main --> CreatePost
-    Main --> CreateComment
-```
-
----
-
-## 6. Mechanizmy bezpieczeństwa
-
-1. **Autoryzacja użytkowników:**
-   Dostęp do głównych funkcji forum oraz możliwości pisania postów i komentarzy wymaga wcześniejszego zalogowania.
-
-2. **Kontrola uprawnień do edycji/usuwania:**
-   Dynamiczne przyciski akcji (*Edytuj*, *Usuń*) są renderowane wyłącznie dla autoryzowanego autora danego wpisu lub komentarza (`UserPost.cs`, `UserComment.cs`).
-
-3. **Integralność danych relacyjnych:**
-   Zaimplementowano sekwencyjne zarządzanie powiązaniami, np. archiwizację lub usuwanie komentarzy powiązanych z postem przed usunięciem elementu nadrzędnego, co zapobiega naruszeniom kluczy obcych.
-
----
-
-## 7. Scenariusze testowe
-
-| **Nr** | **Zakres testu**        | **Działanie testowe**                                       | **Oczekiwany wynik**                                                    |
-| ------ | ----------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **T1** | Rejestracja i logowanie | Utworzenie nowego konta i próba logowania poprawnymi danymi | Pomyślne przejście do widoku głównego forum (`Main.cs`)                 |
-| **T2** | Tworzenie wpisu         | Wypełnienie formularza nowego posta i publikacja            | Post pojawia się na liście głównej oraz zostaje zapisany w bazie SQL    |
-| **T3** | Dodanie komentarza      | Napisanie odpowiedzi pod wybranym postem                    | Komentarz natychmiast wyświetla się pod odpowiednim wpisem              |
-| **T4** | Edycja i usuwanie       | Zmiana treści własnego posta lub usunięcie komentarza       | Baza danych uaktualnia się natychmiastowo, widok odświeża się poprawnie |
-
----
-
-## 8. Instrukcja kompilacji i uruchomienia
+## Kompilacja i uruchomienie
 
 ### Wymagania wstępne
 
-* Zainstalowane środowisko **Visual Studio** z obsługą platformy .NET / Windows Forms.
-* Skonfigurowana baza danych SQL (MSSQL / LocalDB).
+* System **Windows 10** lub **Windows 11** (ok. 30–50 MB wolnego miejsca na dysku)
+* **Visual Studio 2019 / 2022** z zainstalowanym pakietem *.NET desktop development*
+* **SQL Server Express LocalDB** (instalowany domyślnie z obciążeniem desktopowym w Visual Studio)
 
 ### Kroki uruchomienia
 
-1. Sklonuj repozytorium projektu z serwisu GitHub.
-2. Otwórz plik rozwiązania `.sln` (np. `komputerforum.sln`) w programie Visual Studio.
-3. Skonfiguruj ciąg połączenia z bazą danych (`ConnectionString` / `cs`) w pliku konfiguracyjnym aplikacji (`App.config`).
-4. Skompiluj projekt skrótem `Ctrl + Shift + B`.
-5. Uruchom aplikację przyciskiem **Start** (`F5`).
+1. Sklonuj repozytorium lub rozpakuj archiwum z kodem źródłowym:
+   ```bash
+   git clone <adres-repozytorium>
+   cd komputER-forum-master
+   ```
+2. Otwórz plik rozwiązania `komputerforum.sln` w programie **Visual Studio**.
+3. Przywróć pakiety NuGet z pliku `packages.config` (*Restore NuGet Packages*).
+4. Zweryfikuj ciąg połączenia (`ConnectionString`) w pliku `App.config` (domyślnie wskazuje na `(LocalDB)\MSSQLLocalDB` oraz plik `|DataDirectory|\kforumDB.mdf`).
+5. Skompiluj projekt skrótem `Ctrl + Shift + B` i uruchom aplikację klawiszem `F5`.
 
----
+## Instrukcja obsługi
 
-## 9. Instrukcja użytkownika (Obsługa aplikacji)
+1. **Rejestracja i logowanie**: Na ekranie startowym (`home`) wybierz opcję **ZAREJESTRUJ SIĘ**, podaj unikalną nazwę użytkownika oraz hasło, a następnie zaloguj się do systemu.
+2. **Dodawanie posta**: W widoku głównym (`main`) kliknij przycisk **Stwórz post**, uzupełnij **Tytuł** oraz **Treść** w formularzu `CreatePost` i zatwierdź publikację.
+3. **Komentowanie**: Pod wybranym postem kliknij **Komentuj**, wpisz treść odpowiedzi w oknie `CreateComment` i zatwierdź.
+4. **Edycja i usuwanie**: Przy własnych postach i komentarzach użyj przycisków **Edytuj** lub **Usuń**, aby zaktualizować bądź usunąć wpis z bazy danych.
 
-### Logowanie i rejestracja
+## Diagnostyka i rozwiązywanie problemów
 
-* Po uruchomieniu aplikacji ukaże się ekran początkowy (`home.cs`).
-* Kliknij **ZAREJESTRUJ SIĘ**, aby utworzyć nowe konto, podając unikalną nazwę użytkownika oraz hasło.
-* Po rejestracji zaloguj się na swoje konto za pomocą formularza logowania.
-
-### Kluczowe operacje w programie
-
-#### Dodanie nowego posta
-
-1. Na ekranie głównym forum kliknij przycisk **Stwórz post**.
-2. Wprowadź **Tytuł** oraz **Treść** w odpowiednich polach formularza (`CreatePost.cs`).
-3. Zatwierdź publikację, aby wpis pojawił się na liście głównej.
-
-#### Dodanie komentarza
-
-1. Pod wybranym postem na liście kliknij przycisk **Komentuj**.
-2. Wprowadź treść swojej wypowiedzi w oknie `CreateComment.cs`.
-3. Zatwierdź – komentarz zostanie przypisany do posta.
-
-#### Edycja lub usuwanie treści
-
-* Przy postach i komentarzach, których jesteś autorem, widoczne są przyciski **Edytuj** oraz **Usuń**.
-* Kliknięcie **Edytuj** pozwala na modyfikację treści.
-* Kliknięcie **Usuń** powoduje usunięcie rekordu z bazy danych.
-
----
-
-## 10. Diagnostyka i rozwiązywanie problemów
-
-| **Objaw / Komunikat**                                      | **Możliwa przyczyna**                                                     | **Rozwiązanie**                                                                   |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Błąd połączenia z bazą danych                              | Błędny ciąg połączeniowy (*connection string*) lub niedostępny serwer SQL | Zweryfikuj parametry połączenia w pliku konfiguracyjnym aplikacji (`App.config`). |
-| Brak widoczności nowo dodanego posta                       | Widok nie odświeżył się automatycznie po zamknięciu okna tworzenia        | Użyj mechanizmu odświeżania widoku głównego lub zrestartuj okno aplikacji.        |
-| Komunikat o zajętej nazwie użytkownika podczas rejestracji | Podany login już istnieje w tabeli `Users`                                | Wybierz inną, unikalną nazwę użytkownika w formularzu rejestracji.                |
+| Objaw / Komunikat | Możliwa przyczyna | Rozwiązanie |
+| :--- | :--- | :--- |
+| Błąd połączenia z bazą danych | Nieprawidłowy `ConnectionString` lub nieuruchomiona instancja LocalDB | Sprawdź parametry połączenia w `App.config` oraz status usługi `(LocalDB)\MSSQLLocalDB`. |
+| Brak widoczności nowo dodanego posta | Lista w oknie głównym nie odświeżyła się automatycznie | Użyj przycisku odświeżania widoku głównego (`reload`) lub otwórz ponownie okno główne. |
+| Komunikat o zajętej nazwie użytkownika | Podany login istnieje już w tabeli `Users` | Wprowadź inną, unikalną nazwę użytkownika podczas rejestracji. |
