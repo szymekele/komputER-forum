@@ -2,6 +2,8 @@
 
 Desktopowy system forum internetowego poświęcony nowym technologiom i sprzętowi komputerowemu, zrealizowany w technologii C# .NET Framework (Windows Forms) z lokalną bazą danych MS SQL Server.
 
+**Repozytorium projektu:** [https://github.com/szymekele/komputER-forum](https://github.com/szymekele/komputER-forum)
+
 ## Spis treści
 
 * [Informacje ogólne](#informacje-ogólne)
@@ -17,6 +19,7 @@ Desktopowy system forum internetowego poświęcony nowym technologiom i sprzęto
 ## Informacje ogólne
 
 * **Nazwa projektu**: komputER forum
+* **Repozytorium**: `https://github.com/szymekele/komputER-forum`
 * **Zespół projektowy**: Szymon Elendt, Wiktor Rogowski
 * **Platforma docelowa**: .NET Framework 4.8+ / Windows Forms (Windows 10 / Windows 11)
 * **Język programowania**: C#
@@ -63,7 +66,7 @@ Relacyjna baza danych **`kforumDB`** przechowuje powiązania między użytkownik
 ## Struktura repozytorium
 
 ```text
-komputER-forum-master/
+komputER-forum/
 ├── komputerforum.sln                  # Rozwiązanie Visual Studio
 ├── komputerforum.csproj               # Plik projektu C# WinForms
 ├── App.config                         # Konfiguracja aplikacji i ConnectionString
@@ -94,11 +97,13 @@ komputER-forum-master/
 
 ### Kroki uruchomienia
 
-1. Sklonuj repozytorium lub rozpakuj archiwum z kodem źródłowym:
+1. Sklonuj repozytorium z GitHuba:
+
    ```bash
-   git clone <adres-repozytorium>
-   cd komputER-forum-master
+   git clone https://github.com/szymekele/komputER-forum.git
+   cd komputER-forum
    ```
+
 2. Otwórz plik rozwiązania `komputerforum.sln` w programie **Visual Studio**.
 3. Przywróć pakiety NuGet z pliku `packages.config` (*Restore NuGet Packages*).
 4. Zweryfikuj ciąg połączenia (`ConnectionString`) w pliku `App.config` (domyślnie wskazuje na `(LocalDB)\MSSQLLocalDB` oraz plik `|DataDirectory|\kforumDB.mdf`).
